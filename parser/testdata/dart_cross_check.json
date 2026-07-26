@@ -1,0 +1,22 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"DART CROSS CHECK","style":{"font":"A","bold":true,"underline":0,"width":1,"height":1,"red":false},"align":"center"},
+    {"type":"linefeed"},
+    {"type":"text","text":"plain left line","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"tall","style":{"font":"A","bold":false,"underline":0,"width":2,"height":2,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"right side","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"right"},
+    {"type":"linefeed"},
+    {"type":"feed","lines":2},
+    {"type":"linefeed"},
+    {"type":"linefeed"},
+    {"type":"linefeed"},
+    {"type":"linefeed"},
+    {"type":"linefeed"},
+    {"type":"cut","variant":"full","feed_units":-1}
+  ]
+}

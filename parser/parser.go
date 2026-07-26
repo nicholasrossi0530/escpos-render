@@ -134,6 +134,8 @@ func (p *parser) run() {
 			continue
 		case 0x1B:
 			p.escCommand()
+		case 0x1C:
+			p.fsCommand()
 		case 0x1D:
 			p.gsCommand()
 		default:
@@ -315,6 +317,21 @@ func (p *parser) escCommand() {
 		p.pos += k
 		p.unsupported(fmt.Sprintf("ESC * (bit image m=%d, %d columns)", m, cols), raw)
 
+	case '$': // ESC $ nL nH: absolute print position
+		args, ok := p.need(2, "ESC $")
+		if !ok {
+			return
+		}
+		pos := int(args[0]) + int(args[1])*256
+		if pos == 0 && p.atLineStart {
+			// Position 0 at the start of a line is where the
+			// print position already is; esc_pos_utils emits
+			// this before every line. Honored as a no-op.
+			return
+		}
+		p.unsupported(fmt.Sprintf("ESC $ (absolute position %d)", pos),
+			[]byte{0x1B, '$', args[0], args[1]})
+
 	case '2': // ESC 2: default line spacing; layout uses a fixed spacing, so recorded only
 		p.unsupported("ESC 2 (line spacing)", []byte{0x1B, '2'})
 
@@ -330,6 +347,40 @@ func (p *parser) escCommand() {
 
 	default:
 		p.unsupported(fmt.Sprintf("ESC %s", printableName(c)), []byte{0x1B, c})
+	}
+}
+
+// fsCommand dispatches after an FS (0x1C) byte. This tool has no
+// Kanji support (CJK is out of scope for v0.1), so FS . (cancel Kanji
+// mode) is honored as a no-op, the state it requests being the only
+// state the parser has; everything else records unsupported with its
+// argument bytes consumed so the stream stays in sync.
+func (p *parser) fsCommand() {
+	if p.pos >= len(p.data) {
+		p.warnf("truncated FS at end of input")
+		return
+	}
+	c := p.data[p.pos]
+	p.pos++
+	switch c {
+	case '.': // FS .: cancel Kanji mode; already the parser's only mode
+		return
+	case '&': // FS &: select Kanji mode
+		p.unsupported("FS & (Kanji mode)", []byte{0x1C, '&'})
+	case '!', '-', 'C': // Kanji print mode, underline, code system
+		if args, ok := p.need(1, fmt.Sprintf("FS %c", c)); ok {
+			p.unsupported(fmt.Sprintf("FS %c (Kanji setting)", c), []byte{0x1C, c, args[0]})
+		}
+	case 'S': // FS S n1 n2: Kanji character spacing
+		if args, ok := p.need(2, "FS S"); ok {
+			p.unsupported("FS S (Kanji spacing)", []byte{0x1C, 'S', args[0], args[1]})
+		}
+	case 'p': // FS p n m: print NV bit image
+		if args, ok := p.need(2, "FS p"); ok {
+			p.unsupported("FS p (NV bit image)", []byte{0x1C, 'p', args[0], args[1]})
+		}
+	default:
+		p.unsupported(fmt.Sprintf("FS %s", printableName(c)), []byte{0x1C, c})
 	}
 }
 
