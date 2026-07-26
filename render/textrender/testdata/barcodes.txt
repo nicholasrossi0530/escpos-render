@@ -1,0 +1,3 @@
+[barcode CODE39 "CRU-207"]
+[barcode CODE128 "order:000123"]
+[qr "https://example.com/o/000123"]

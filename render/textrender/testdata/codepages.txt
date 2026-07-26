@@ -1,0 +1,8 @@
+[codepage 0 (CP437)]
+╔═══╗
+░▒▓█
+jalapeño
+[codepage 16 (Windows-1252)]
+café €
+[codepage 20 (unmapped)]
+��

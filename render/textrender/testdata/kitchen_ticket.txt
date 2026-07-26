@@ -1,0 +1,10 @@
+           PIZZA STATION
+Order 000123 / dine-in
+1x LG Pepperoni
+   + extra cheese
+!! ALLERGY: NO GARLIC !!
+(back kitchen: 1x Zeppole)
+
+
+
+---------[ partial cut ]---------

@@ -1,0 +1,12 @@
+left
+                     center
+                                           right
+this line is deliberately far longer than any th
+ermal receipt column count so it wraps
+
+
+
+
+after feeds
+------------------[ full cut ]------------------
+----------------[ partial cut ]-----------------

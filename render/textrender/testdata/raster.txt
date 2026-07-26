@@ -1,0 +1,2 @@
+[image: 32x16 dots]
+[image: 32x16 dots, scale 2x2]

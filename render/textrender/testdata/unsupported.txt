@@ -1,0 +1,7 @@
+before
+[unsupported ESC * (bit image m=0, 8 columns)]
+[unsupported GS B (reverse print)]
+[unsupported ESC 2 (line spacing)]
+[unsupported ESC 3 (line spacing)]
+[unsupported ESC Z]
+after

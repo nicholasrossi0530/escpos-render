@@ -1,0 +1,10 @@
+               RECEIPT ord_000123
+1x LG Pepperoni          18.00
+1x Zeppole                6.50
+Subtotal                 24.50
+Tax                       2.02
+TOTAL                    26.52
+
+
+
+----------------[ partial cut ]-----------------

@@ -1,0 +1,11 @@
+plain
+bold
+underline 1
+underline 2
+font B
+red line
+E S C !   c o m b o
+back to plain
+[ignored ESC r: mid-line, printer discards it]
+[ignored ESC a: mid-line, printer discards it]
+midline
