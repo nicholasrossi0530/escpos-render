@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          # Pinned: PNG goldens are byte-compared, and the stdlib png
+          # encoder's output is only guaranteed stable within a Go
+          # release. Bump deliberately and regenerate goldens with
+          # go test ./... -update.
+          go-version: "1.25.x"
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: vet
+        run: go vet ./...
+      - name: tidy
+        run: go mod tidy && git diff --exit-code go.mod go.sum
+      - name: test
+        run: go test ./...
