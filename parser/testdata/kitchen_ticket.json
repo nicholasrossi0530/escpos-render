@@ -1,0 +1,21 @@
+{
+  "version": "escpos-render/1",
+  "profile": "tm-u220b",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"PIZZA STATION","style":{"font":"B","bold":true,"underline":0,"width":1,"height":2,"red":false},"align":"center"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Order 000123 / dine-in","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"1x LG Pepperoni","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"   + extra cheese","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"!! ALLERGY: NO GARLIC !!","style":{"font":"B","bold":true,"underline":0,"width":1,"height":1,"red":true},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"(back kitchen: 1x Zeppole)","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"feed","lines":3},
+    {"type":"cut","variant":"partial","feed_units":0}
+  ]
+}

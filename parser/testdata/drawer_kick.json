@@ -1,0 +1,8 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"drawer_kick","pin":2,"on_ms":50,"off_ms":500}
+  ]
+}

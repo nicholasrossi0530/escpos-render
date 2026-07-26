@@ -1,0 +1,21 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"left","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"center","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"center"},
+    {"type":"linefeed"},
+    {"type":"text","text":"right","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"right"},
+    {"type":"linefeed"},
+    {"type":"text","text":"this line is deliberately far longer than any thermal receipt column count so it wraps","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"feed","lines":2},
+    {"type":"feed_units","units":60},
+    {"type":"text","text":"after feeds","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"cut","variant":"full","feed_units":-1},
+    {"type":"cut","variant":"partial","feed_units":3}
+  ]
+}

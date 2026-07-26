@@ -1,0 +1,10 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"barcode","symbology":"CODE39","data":"CRU-207","align":"left"},
+    {"type":"barcode","symbology":"CODE128","data":"order:000123","align":"left"},
+    {"type":"qrcode","data":"https://example.com/o/000123","align":"left"}
+  ]
+}

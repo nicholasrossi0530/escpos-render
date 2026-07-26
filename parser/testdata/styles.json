@@ -1,0 +1,28 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"plain","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"bold","style":{"font":"A","bold":true,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"underline 1","style":{"font":"A","bold":false,"underline":1,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"underline 2","style":{"font":"A","bold":false,"underline":2,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"font B","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"red line","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":true},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"ESC! combo","style":{"font":"B","bold":true,"underline":1,"width":2,"height":2,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"back to plain","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"mid","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"ignored","command":"ESC r","reason":"mid-line, printer discards it"},
+    {"type":"ignored","command":"ESC a","reason":"mid-line, printer discards it"},
+    {"type":"text","text":"line","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"}
+  ]
+}

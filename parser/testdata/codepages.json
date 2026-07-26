@@ -1,0 +1,20 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"codepage","page":0,"charset":"CP437"},
+    {"type":"text","text":"╔═══╗","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"░▒▓█","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"jalapeño","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"codepage","page":16,"charset":"Windows-1252"},
+    {"type":"text","text":"café €","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"codepage","page":20,"charset":"unmapped"},
+    {"type":"text","text":"��","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"}
+  ]
+}

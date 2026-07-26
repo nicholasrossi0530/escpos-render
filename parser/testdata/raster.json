@@ -1,0 +1,9 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"image","width_dots":32,"height_dots":16,"scale_x":1,"scale_y":1,"align":"center","data":"/////7AAAAGMAAABgwAAAYDAAAGAMAABgAwAAYADAAGAAMABgAAwAYAADAGAAAMBgAAAwYAAADGAAAAN/////w=="},
+    {"type":"image","width_dots":32,"height_dots":16,"scale_x":2,"scale_y":2,"align":"left","data":"/////7AAAAGMAAABgwAAAYDAAAGAMAABgAwAAYADAAGAAMABgAAwAYAADAGAAAMBgAAAwYAAADGAAAAN/////w=="}
+  ]
+}

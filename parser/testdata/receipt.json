@@ -1,0 +1,21 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"RECEIPT ord_000123","style":{"font":"A","bold":true,"underline":0,"width":1,"height":1,"red":false},"align":"center"},
+    {"type":"linefeed"},
+    {"type":"text","text":"1x LG Pepperoni          18.00","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"1x Zeppole                6.50","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Subtotal                 24.50","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Tax                       2.02","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"TOTAL                    26.52","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"feed","lines":3},
+    {"type":"cut","variant":"partial","feed_units":0}
+  ]
+}

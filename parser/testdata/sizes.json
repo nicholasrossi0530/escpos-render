@@ -1,0 +1,21 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"Aa","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Aa","style":{"font":"A","bold":false,"underline":0,"width":1,"height":2,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Aa","style":{"font":"A","bold":false,"underline":0,"width":2,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Aa","style":{"font":"A","bold":false,"underline":0,"width":2,"height":2,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"Aa","style":{"font":"A","bold":false,"underline":0,"width":3,"height":3,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"8x","style":{"font":"A","bold":false,"underline":0,"width":8,"height":8,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"text","text":"done","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"}
+  ]
+}

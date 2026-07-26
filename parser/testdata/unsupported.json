@@ -1,0 +1,16 @@
+{
+  "version": "escpos-render/1",
+  "profile": "80mm",
+  "elements": [
+    {"type":"init"},
+    {"type":"text","text":"before","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"},
+    {"type":"unsupported","command":"ESC * (bit image m=0, 8 columns)","bytes":"GyoACACqqqqqqqqqqg=="},
+    {"type":"unsupported","command":"GS B (reverse print)","bytes":"HUIB"},
+    {"type":"unsupported","command":"ESC 2 (line spacing)","bytes":"GzI="},
+    {"type":"unsupported","command":"ESC 3 (line spacing)","bytes":"GzM8"},
+    {"type":"unsupported","command":"ESC Z","bytes":"G1o="},
+    {"type":"text","text":"after","style":{"font":"A","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
+    {"type":"linefeed"}
+  ]
+}
