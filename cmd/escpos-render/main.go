@@ -5,6 +5,11 @@
 //
 //	escpos-render [--format json|text|png] [--profile 80mm|58mm|tm-u220b] [--paper-only] [-o out] [input]
 //
+// Every flag has to come before the input path. Go's flag package stops
+// parsing at the first non-flag argument, so "... in.bin -o out.png"
+// reads -o and out.png as two more inputs and fails with "at most one
+// input file". The usage line above is in the order that works.
+//
 // Input is a file path or stdin. JSON and text write to stdout unless
 // -o is given; PNG requires -o (or an explicit "-o -" to force binary
 // on stdout).

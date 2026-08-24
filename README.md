@@ -16,11 +16,15 @@ feed it the same bytes you would send to the printer, snapshot the
 output, and CI fails when a change alters what would have printed.
 
 ```
-escpos-render --format json --profile 80mm receipt.bin -o receipt.json
+escpos-render --format json --profile 80mm -o receipt.json receipt.bin
 escpos-render --format text receipt.bin
-escpos-render --format png --profile tm-u220b ticket.bin -o ticket.png
-escpos-render --format png --profile tm-u220b --paper-only ticket.bin -o preview.png
+escpos-render --format png --profile tm-u220b -o ticket.png ticket.bin
+escpos-render --format png --profile tm-u220b --paper-only -o preview.png ticket.bin
 ```
+
+Flags come before the input path. Go's `flag` package stops parsing at
+the first non-flag argument, so `... ticket.bin -o out.png` treats `-o`
+and `out.png` as two more input files and fails.
 
 Input is a file or stdin. Three formats:
 
