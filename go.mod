@@ -1,6 +1,6 @@
 module github.com/nicholasrossi0530/escpos-render
 
-go 1.25.6
+go 1.25.0
 
 require (
 	golang.org/x/image v0.44.0
