@@ -11,11 +11,22 @@ import (
 	"github.com/nicholasrossi0530/escpos-render/document"
 	"github.com/nicholasrossi0530/escpos-render/internal/layout"
 	"github.com/nicholasrossi0530/escpos-render/profile"
+	"github.com/nicholasrossi0530/escpos-render/render"
 )
 
-// Render returns the plain-text rendering of doc.
+// Render returns the plain-text rendering of doc, annotated.
 func Render(doc *document.Document, prof profile.Profile) string {
+	return RenderWith(doc, prof, render.Options{})
+}
+
+// RenderWith is Render with presentation options. Pass
+// render.Options{PaperOnly: true} to drop the bracketed annotations and
+// leave only what prints.
+func RenderWith(doc *document.Document, prof profile.Profile, opts render.Options) string {
 	res := layout.Layout(doc, prof)
+	if opts.PaperOnly {
+		res = res.PaperOnly()
+	}
 	var b strings.Builder
 	for _, row := range res.Rows {
 		switch row.Kind {

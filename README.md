@@ -19,6 +19,7 @@ output, and CI fails when a change alters what would have printed.
 escpos-render --format json --profile 80mm receipt.bin -o receipt.json
 escpos-render --format text receipt.bin
 escpos-render --format png --profile tm-u220b ticket.bin -o ticket.png
+escpos-render --format png --profile tm-u220b --paper-only ticket.bin -o preview.png
 ```
 
 Input is a file or stdin. Three formats:
@@ -31,6 +32,29 @@ Input is a file or stdin. Three formats:
   diffable.
 - `png`: the human-facing rendering, with styles, raster images, and
   color.
+
+### Two audiences, one renderer
+
+By default the text and PNG renderings **annotate**: a command the
+device discards, a code page change, a drawer kick, and a cut each
+appear as a bracketed gray line. Nothing a stream asked for is ever
+silently missing from the output. That is what a golden test wants, and
+it is the only reason a discarded command is visible at all.
+
+It is the wrong output for showing a person what their receipt will look
+like. `--paper-only` (or `render.Options{PaperOnly: true}`) drops those
+rows entirely and leaves the ink and the paper feed.
+
+Dropped rather than blanked, deliberately. An ignored command produces
+no paper motion on the device, so rendering it as an empty line would
+invent a blank line the printer never prints. That is less faithful than
+the annotation, not more.
+
+`--paper-only` changes only the picture. The JSON document always
+carries every ignored and unsupported element, so a caller that wants to
+assert "this stream contained nothing the device would discard" checks
+the document and is unaffected by the flag. Keep the annotated render in
+CI and use the paper-only one to look at.
 
 ## Limitations, read this first
 

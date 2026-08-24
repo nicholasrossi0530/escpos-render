@@ -3,11 +3,18 @@
 //
 // Usage:
 //
-//	escpos-render [--format json|text|png] [--profile 80mm|58mm|tm-u220b] [-o out] [input]
+//	escpos-render [--format json|text|png] [--profile 80mm|58mm|tm-u220b] [--paper-only] [-o out] [input]
 //
 // Input is a file path or stdin. JSON and text write to stdout unless
 // -o is given; PNG requires -o (or an explicit "-o -" to force binary
 // on stdout).
+//
+// By default the text and PNG renderings annotate anything the device
+// would discard, which is what a golden test wants. --paper-only drops
+// those annotations and shows only what the print head puts on the
+// paper, which is what a person deciding whether a receipt looks right
+// wants. It does not change the JSON, which always carries every
+// ignored and unsupported element.
 package main
 
 import (
@@ -19,6 +26,7 @@ import (
 
 	"github.com/nicholasrossi0530/escpos-render/parser"
 	"github.com/nicholasrossi0530/escpos-render/profile"
+	"github.com/nicholasrossi0530/escpos-render/render"
 	"github.com/nicholasrossi0530/escpos-render/render/pngrender"
 	"github.com/nicholasrossi0530/escpos-render/render/textrender"
 )
@@ -34,6 +42,7 @@ func run() error {
 	format := flag.String("format", "json", "output format: json, text, png")
 	profName := flag.String("profile", "80mm", "device profile: "+strings.Join(profile.Names(), ", "))
 	out := flag.String("o", "", "output file (default stdout; required for png)")
+	paperOnly := flag.Bool("paper-only", false, "render only what prints, dropping the bracketed annotations (text and png)")
 	flag.Parse()
 
 	prof, ok := profile.ByName(*profName)
@@ -60,6 +69,7 @@ func run() error {
 	}
 
 	doc := parser.Parse(data, prof)
+	opts := render.Options{PaperOnly: *paperOnly}
 
 	var w io.Writer = os.Stdout
 	if *out != "" && *out != "-" {
@@ -73,6 +83,9 @@ func run() error {
 
 	switch *format {
 	case "json":
+		// JSON is the document, not a rendering, so --paper-only does
+		// not apply: dropping elements from it would break the one
+		// output a caller can trust to be complete.
 		enc, err := doc.MarshalCanonical()
 		if err != nil {
 			return err
@@ -80,13 +93,13 @@ func run() error {
 		_, err = w.Write(enc)
 		return err
 	case "text":
-		_, err := io.WriteString(w, textrender.Render(doc, prof))
+		_, err := io.WriteString(w, textrender.RenderWith(doc, prof, opts))
 		return err
 	case "png":
 		if *out == "" {
 			return fmt.Errorf("png output requires -o (use \"-o -\" to force stdout)")
 		}
-		return pngrender.Encode(w, doc, prof)
+		return pngrender.EncodeWith(w, doc, prof, opts)
 	default:
 		return fmt.Errorf("unknown format %q (have: json, text, png)", *format)
 	}

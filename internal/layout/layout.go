@@ -61,6 +61,33 @@ type Result struct {
 	Profile   profile.Profile
 }
 
+// annotationKinds are the row kinds the renderers draw as a bracketed
+// note rather than as ink. None of them moves paper on the device: a
+// discarded command, a code page change, and a drawer kick all print
+// nothing, and a cut is a mechanism rather than a mark.
+var annotationKinds = map[string]bool{
+	"marker": true,
+	"kick":   true,
+	"cut":    true,
+}
+
+// PaperOnly returns a copy of the result carrying only the rows that
+// put ink on the paper, for a render meant to show someone what their
+// receipt will look like rather than to diagnose a byte stream.
+//
+// The rows are dropped rather than blanked so they take no vertical
+// space, which is what the device does with them.
+func (r *Result) PaperOnly() *Result {
+	rows := make([]Row, 0, len(r.Rows))
+	for _, row := range r.Rows {
+		if annotationKinds[row.Kind] {
+			continue
+		}
+		rows = append(rows, row)
+	}
+	return &Result{Rows: rows, LineMicro: r.LineMicro, Profile: r.Profile}
+}
+
 // Layout flattens doc into rows using prof geometry.
 func Layout(doc *document.Document, prof profile.Profile) *Result {
 	l := &layouter{

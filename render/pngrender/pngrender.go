@@ -24,6 +24,7 @@ import (
 	"github.com/nicholasrossi0530/escpos-render/document"
 	"github.com/nicholasrossi0530/escpos-render/internal/layout"
 	"github.com/nicholasrossi0530/escpos-render/profile"
+	"github.com/nicholasrossi0530/escpos-render/render"
 )
 
 const (
@@ -41,9 +42,19 @@ var (
 	gray   = color.NRGBA{128, 128, 128, 255}
 )
 
-// Render returns the PNG rendering of doc as an image.
+// Render returns the PNG rendering of doc as an image, annotated.
 func Render(doc *document.Document, prof profile.Profile) *image.NRGBA {
+	return RenderWith(doc, prof, render.Options{})
+}
+
+// RenderWith is Render with presentation options. Pass
+// render.Options{PaperOnly: true} for an image that shows only what the
+// print head puts on the paper.
+func RenderWith(doc *document.Document, prof profile.Profile, opts render.Options) *image.NRGBA {
 	res := layout.Layout(doc, prof)
+	if opts.PaperOnly {
+		res = res.PaperOnly()
+	}
 	width := prof.DotsPerLine + 2*margin
 	height := 2 * margin
 	for _, row := range res.Rows {
@@ -62,9 +73,14 @@ func Render(doc *document.Document, prof profile.Profile) *image.NRGBA {
 	return img
 }
 
-// Encode writes the PNG rendering of doc to w.
+// Encode writes the annotated PNG rendering of doc to w.
 func Encode(w io.Writer, doc *document.Document, prof profile.Profile) error {
-	return png.Encode(w, Render(doc, prof))
+	return EncodeWith(w, doc, prof, render.Options{})
+}
+
+// EncodeWith is Encode with presentation options.
+func EncodeWith(w io.Writer, doc *document.Document, prof profile.Profile, opts render.Options) error {
+	return png.Encode(w, RenderWith(doc, prof, opts))
 }
 
 func rowHeight(row layout.Row) int {
