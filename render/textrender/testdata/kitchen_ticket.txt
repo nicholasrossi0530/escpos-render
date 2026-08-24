@@ -1,4 +1,6 @@
+[ignored GS !: not in this model's command set, no size change]
            PIZZA STATION
+[ignored GS !: not in this model's command set, no size change]
 Order 000123 / dine-in
 1x LG Pepperoni
    + extra cheese

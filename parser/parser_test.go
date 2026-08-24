@@ -316,3 +316,106 @@ func TestCanonicalJSONIsStable(t *testing.T) {
 		t.Error("canonical JSON differs between identical parses")
 	}
 }
+
+// The TM-U220 family does not implement GS !. Epson's supported-command
+// list for the model includes ESC ! but omits GS ! entirely, so a
+// producer that builds its character sizing on GS ! gets no size change
+// on that hardware. The parser must model the silence rather than the
+// intent, because a golden that shows double-size text the printer
+// would never produce defeats the point of rendering at all.
+func TestGSExclamationIgnoredOnTMU220B(t *testing.T) {
+	stream := []byte{
+		0x1B, '@',
+		0x1D, '!', 0x11, // GS ! 2x height, 2x width
+		'B', 'I', 'G', '\n',
+	}
+
+	t.Run("ignored on tm-u220b", func(t *testing.T) {
+		doc := parser.Parse(stream, profile.TMU220B)
+
+		var ignored *document.Ignored
+		var text *document.Text
+		for i := range doc.Elements {
+			switch e := doc.Elements[i].(type) {
+			case document.Ignored:
+				ignored = &e
+			case document.Text:
+				text = &e
+			}
+		}
+		if ignored == nil {
+			t.Fatal("GS ! was applied, want it recorded as ignored")
+		}
+		if ignored.Command != "GS !" {
+			t.Errorf("ignored command = %q, want %q", ignored.Command, "GS !")
+		}
+		if text == nil {
+			t.Fatal("no text element")
+		}
+		if text.Style.Height != 1 || text.Style.Width != 1 {
+			t.Errorf("style = %dx%d, want 1x1 (the device ignores GS !)",
+				text.Style.Width, text.Style.Height)
+		}
+		// The power-on font is B and nothing selected another, so the
+		// run must still be font B.
+		if text.Style.Font != "B" {
+			t.Errorf("font = %q, want B", text.Style.Font)
+		}
+	})
+
+	// The generic thermal profiles have no such restriction, so the
+	// same bytes must still scale there. This guards the gate itself:
+	// a bug that ignored GS ! everywhere would pass the case above.
+	t.Run("applied on 80mm", func(t *testing.T) {
+		doc := parser.Parse(stream, profile.P80mm)
+
+		var text *document.Text
+		for i := range doc.Elements {
+			if e, ok := doc.Elements[i].(document.Text); ok {
+				text = &e
+			}
+		}
+		if text == nil {
+			t.Fatal("no text element")
+		}
+		if text.Style.Height != 2 || text.Style.Width != 2 {
+			t.Errorf("style = %dx%d, want 2x2", text.Style.Width, text.Style.Height)
+		}
+	})
+}
+
+// ESC ! is the size path the TM-U220 does implement, and it carries the
+// font in bit 0 alongside the size bits. A producer targeting this
+// model composes one ESC ! rather than combining ESC M, ESC E, and
+// GS !, which is also the only way to avoid the documented override
+// interactions between them.
+func TestESCExclamationCarriesFontAndSizeOnTMU220B(t *testing.T) {
+	// bit 0 clear selects font A, bit 3 emphasized, bit 4 double
+	// height, bit 5 double width.
+	stream := []byte{
+		0x1B, '@',
+		0x1B, '!', 0x08 | 0x10 | 0x20,
+		'H', 'O', 'T', '\n',
+	}
+	doc := parser.Parse(stream, profile.TMU220B)
+
+	var text *document.Text
+	for i := range doc.Elements {
+		if e, ok := doc.Elements[i].(document.Text); ok {
+			text = &e
+		}
+	}
+	if text == nil {
+		t.Fatal("no text element")
+	}
+	if text.Style.Font != "A" {
+		t.Errorf("font = %q, want A (ESC ! bit 0 clear)", text.Style.Font)
+	}
+	if !text.Style.Bold {
+		t.Error("bold = false, want true (ESC ! bit 3)")
+	}
+	if text.Style.Height != 2 || text.Style.Width != 2 {
+		t.Errorf("style = %dx%d, want 2x2 (ESC ! bits 4 and 5)",
+			text.Style.Width, text.Style.Height)
+	}
+}

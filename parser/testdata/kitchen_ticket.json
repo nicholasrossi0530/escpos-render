@@ -3,8 +3,10 @@
   "profile": "tm-u220b",
   "elements": [
     {"type":"init"},
-    {"type":"text","text":"PIZZA STATION","style":{"font":"B","bold":true,"underline":0,"width":1,"height":2,"red":false},"align":"center"},
+    {"type":"ignored","command":"GS !","reason":"not in this model's command set, no size change"},
+    {"type":"text","text":"PIZZA STATION","style":{"font":"B","bold":true,"underline":0,"width":1,"height":1,"red":false},"align":"center"},
     {"type":"linefeed"},
+    {"type":"ignored","command":"GS !","reason":"not in this model's command set, no size change"},
     {"type":"text","text":"Order 000123 / dine-in","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},
     {"type":"linefeed"},
     {"type":"text","text":"1x LG Pepperoni","style":{"font":"B","bold":false,"underline":0,"width":1,"height":1,"red":false},"align":"left"},

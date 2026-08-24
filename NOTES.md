@@ -14,6 +14,38 @@ divergences from real hardware, and fixture provenance.
   for the TM-U220B profile: 33/40 columns at DIP 2-1 OFF on 76 mm
   paper, font A 9x9, font B 7x9, font B default.
 
+## Per-model command support
+
+Epson's command reference publishes a supported-command list per
+printer, and the lists are not interchangeable within a family. The
+TM-U220 page enumerates its set (ESC !, ESC M, ESC r, ESC E, ESC -,
+ESC a, ESC d, ESC p, ESC t, GS V, GS I, GS a, GS r, the GS ( family)
+and omits GS !. The GS section of that list is short and specific
+rather than a stub, so the omission reads as deliberate.
+
+Consequences encoded in the tm-u220b profile:
+
+- GS ! is recorded as ignored, not applied. A producer sizing text
+  with GS ! gets nothing on this hardware.
+- ESC ! is the size path that works: bit 0 font, bit 3 emphasized,
+  bit 4 double-height, bit 5 double-width, bit 7 underline, capped at
+  2x per axis.
+- The power-on font is B. ESC M's [Default] block gives n = 1 for the
+  TM-U220, ESC !'s [Default] block gives n = 1 (bit 0 set, Font 2),
+  and TRG Rev. H p. 1-6 says so in text. Font A is 9x9 at 33 columns
+  and 13.3 cpi, font B is 7x9 at 40 columns and 16 cpi, both at DIP
+  2-1 OFF. DIP 2-1 ON gives 35/42. No DIP or memory switch changes
+  which font is the default.
+- Epson documents that ESC ! and the standalone commands overwrite
+  each other: ESC M overwrites bit 0, ESC E bit 3, ESC - bit 7, GS !
+  bits 4 and 5. A producer should compose one ESC ! rather than mix
+  the two vocabularies.
+
+Not documented anywhere Epson publishes: what the TM-U220 does with
+the two bytes of an unrecognized GS ! . This tool assumes they are
+consumed and discarded. No stray glyphs have been reported on real
+Broadway paper, which is weak supporting evidence and not proof.
+
 ## Deliberate divergences from hardware
 
 - A real printer only prints buffered text when a print command (LF,

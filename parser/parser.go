@@ -395,6 +395,18 @@ func (p *parser) gsCommand() {
 	switch c {
 	case '!': // GS ! n: character size; bits 0-2 height 1-8, bits 4-6 width 1-8
 		if args, ok := p.need(1, "GS !"); ok {
+			// Command support is per model. The TM-U220 family does not
+			// list GS ! at all, so the size change never happens on that
+			// hardware however reasonable the bytes look. Record it and
+			// leave the style alone, otherwise the render shows a size
+			// the paper would not.
+			if !p.prof.Supports("GS !") {
+				p.emit(document.Ignored{
+					Command: "GS !",
+					Reason:  "not in this model's command set, no size change",
+				})
+				break
+			}
 			n := args[0]
 			p.setStyle(func(s *document.Style) {
 				s.Height = int(n&0x07) + 1

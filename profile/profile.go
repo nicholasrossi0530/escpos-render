@@ -24,6 +24,31 @@ type Profile struct {
 	// Renderers still show red when false, flagged as unhonored in
 	// the text render, because the data asked for it.
 	TwoColor bool
+	// UnsupportedCommands lists commands the model does not implement,
+	// named as the parser names them ("GS !"). A listed command is
+	// parsed, its arguments are consumed so the stream stays in sync,
+	// and it is recorded as ignored rather than applied.
+	//
+	// This exists because command support is per model, not per family.
+	// Epson publishes a supported-command list for each printer, and a
+	// producer that emits a command outside that list gets silence, not
+	// an error. Rendering such a command as though it worked is the one
+	// failure this tool must not have: a golden that shows double-size
+	// text the device would never print is worse than no golden.
+	UnsupportedCommands []string
+}
+
+// Supports reports whether the model implements cmd, named as the
+// parser names it. An empty UnsupportedCommands list means everything
+// the parser knows is assumed supported, which is the right default
+// for the generic profiles.
+func (p Profile) Supports(cmd string) bool {
+	for _, u := range p.UnsupportedCommands {
+		if u == cmd {
+			return false
+		}
+	}
+	return true
 }
 
 // Builtin profiles.
@@ -36,10 +61,19 @@ type Profile struct {
 //
 // TMU220B matches an Epson TM-U220B on 76 mm paper at the factory DIP
 // switch setting: font A (9x9) 33 columns, font B (7x9) 40 columns,
-// font B default (TM-U220 Technical Reference Guide Rev. H and the
-// ESC M command page). DotsPerLine is nominal for this impact model;
-// it accepts raster data for rendering even though the physical
-// printer only supports ESC * bit images.
+// font B default (TM-U220 Technical Reference Guide Rev. H p. 1-7 and
+// the ESC M command page, whose [Default] block gives n = 1 for the
+// TM-U220). DIP switch 2-1 ON changes the pair to 35/42; no switch
+// changes which font is the default. DotsPerLine is nominal for this
+// impact model; it accepts raster data for rendering even though the
+// physical printer only supports ESC * bit images.
+//
+// GS ! is absent from Epson's TM-U220 supported-command list, so this
+// model takes its character size from ESC ! (bits 4 and 5, capped at
+// 2x per axis) instead. A producer sending GS ! to this printer gets
+// no size change at all. What the device does with the two argument
+// bytes is not documented; this tool assumes they are consumed and
+// discarded, which matches the absence of stray glyphs on real paper.
 var (
 	P80mm = Profile{
 		Name:        "80mm",
@@ -58,12 +92,13 @@ var (
 		TwoColor:    false,
 	}
 	TMU220B = Profile{
-		Name:        "tm-u220b",
-		ColumnsA:    33,
-		ColumnsB:    40,
-		DotsPerLine: 360,
-		DefaultFont: "B",
-		TwoColor:    true,
+		Name:                "tm-u220b",
+		ColumnsA:            33,
+		ColumnsB:            40,
+		DotsPerLine:         360,
+		DefaultFont:         "B",
+		TwoColor:            true,
+		UnsupportedCommands: []string{"GS !"},
 	}
 )
 

@@ -78,7 +78,7 @@ committed fixture). No command is device-verified yet.
 | ESC E | emphasized | spec + both producers |
 | ESC a | justification | spec + both producers |
 | ESC d | feed n lines | spec + both producers |
-| GS ! | character size | spec + both producers |
+| GS ! | character size | spec + both producers (unsupported on `tm-u220b`) |
 | GS V | cut (all four forms) | spec + both producers |
 | ESC - | underline | spec + Go producer |
 | ESC M | font A/B | spec + Go producer |
@@ -116,7 +116,22 @@ useless. The rules:
 |---|---|---|---|
 | `80mm` | 48 / 64 | 576 | generic thermal, TM-T20 class |
 | `58mm` | 32 / 42 | 384 | generic thermal |
-| `tm-u220b` | 33 / 40 | 360 nominal | Epson TM-U220B impact, 76 mm paper, two-color, and font B as the power-on default, which is faithful to the device and easy to forget |
+| `tm-u220b` | 33 / 40 | 360 nominal | Epson TM-U220B impact, 76 mm paper, two-color, font B as the power-on default, and `GS !` treated as unsupported |
+
+Profiles carry per-model command support, not just geometry. Epson
+publishes a supported-command list per printer, and a command outside
+that list produces silence on paper rather than an error on the wire.
+The `tm-u220b` profile marks `GS !` (select character size) unsupported
+because Epson's TM-U220 command list omits it: that model takes its
+character size from `ESC !` bits 4 and 5 instead, capped at 2x per
+axis. A stream that sizes text with `GS !` renders here as ignored,
+with the size change visibly not applied, which is what the printer
+does.
+
+This is the failure mode the tool exists to catch. A renderer that
+applied `GS !` on every profile would show a double-height header that
+the device prints at single height, and the golden would certify the
+bug.
 
 ## Library
 
