@@ -501,6 +501,20 @@ func (p *parser) rasterImage() {
 		p.warnf("truncated GS v 0 data at offset %d: need %d bytes, have %d",
 			p.pos, k, len(p.data)-p.pos)
 		k = len(p.data) - p.pos
+		// The header's declared height is now a lie: it describes more
+		// raster rows than the stream actually carries. Trusting it
+		// makes every renderer reserve space for rows whose data was
+		// never sent, so a four-byte header can claim 65535 rows and
+		// cost hundreds of megabytes to draw. Believe the bytes that
+		// arrived, not the ones that were promised.
+		if widthBytes > 0 {
+			// Round up so a partial final row still carries its bytes;
+			// the renderers stop at the end of Data within that row.
+			heightDots = (k + widthBytes - 1) / widthBytes
+		} else {
+			heightDots = 0
+			k = 0
+		}
 	}
 	data := make([]byte, k)
 	copy(data, p.data[p.pos:p.pos+k])

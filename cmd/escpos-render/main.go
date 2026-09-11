@@ -3,7 +3,7 @@
 //
 // Usage:
 //
-//	escpos-render [--format json|text|png] [--profile 80mm|58mm|tm-u220b] [--paper-only] [-o out] [input]
+//	escpos-render [--format json|text|png] [--profile 80mm|58mm|tm-u220b] [--paper-only] [--max-lines n] [-o out] [input]
 //
 // Every flag has to come before the input path. Go's flag package stops
 // parsing at the first non-flag argument, so "... in.bin -o out.png"
@@ -48,6 +48,7 @@ func run() error {
 	profName := flag.String("profile", "80mm", "device profile: "+strings.Join(profile.Names(), ", "))
 	out := flag.String("o", "", "output file (default stdout; required for png)")
 	paperOnly := flag.Bool("paper-only", false, "render only what prints, dropping the bracketed annotations (text and png)")
+	maxLines := flag.Int("max-lines", 0, "bound the render to this many 1x lines; 0 uses the default, negative is unbounded")
 	flag.Parse()
 
 	prof, ok := profile.ByName(*profName)
@@ -74,7 +75,7 @@ func run() error {
 	}
 
 	doc := parser.Parse(data, prof)
-	opts := render.Options{PaperOnly: *paperOnly}
+	opts := render.Options{PaperOnly: *paperOnly, MaxLines: *maxLines}
 
 	var w io.Writer = os.Stdout
 	if *out != "" && *out != "-" {
