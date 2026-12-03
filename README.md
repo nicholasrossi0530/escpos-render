@@ -1,5 +1,8 @@
 # escpos-render
 
+[![ci](https://github.com/nicholasrossi0530/escpos-render/actions/workflows/ci.yml/badge.svg)](https://github.com/nicholasrossi0530/escpos-render/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/nicholasrossi0530/escpos-render.svg)](https://pkg.go.dev/github.com/nicholasrossi0530/escpos-render)
+
 A virtual ESC/POS printer. It interprets the raw byte stream a POS
 application sends to a receipt or kitchen-ticket printer and renders it
 to deterministic output, so printing can be golden-tested in CI with no
@@ -37,6 +40,37 @@ Input is a file or stdin. Three formats:
 - `png`: the human-facing rendering, with styles, raster images, and
   color.
 
+## Golden-testing your printing
+
+The `escpostest` package is the reason this tool exists, packaged as a
+single call. Point it at your production byte-builder and a golden
+file:
+
+```go
+import (
+    "github.com/nicholasrossi0530/escpos-render/escpostest"
+    "github.com/nicholasrossi0530/escpos-render/profile"
+)
+
+func TestKitchenTicket(t *testing.T) {
+    raw := myapp.BuildKitchenTicket(order) // your production bytes
+    escpostest.AssertJSON(t, "testdata/kitchen_ticket.json", raw, profile.TMU220B)
+}
+```
+
+The test now fails whenever a change alters what the printer would put
+on paper. Regenerate after an intentional change with
+`go test ./... -escpos.update` (or `ESCPOS_UPDATE_GOLDENS=1`), then read
+the diff in review.
+
+`AssertText` and `AssertPNG` cover the other two formats, and each has
+an `...With` variant taking `render.Options`. A text mismatch prints the
+first differing lines with context rather than dumping both receipts.
+
+The flag is namespaced `-escpos.update` on purpose, so importing this
+package cannot collide with an `-update` flag your own suite already
+defines.
+
 ### Two audiences, one renderer
 
 By default the text and PNG renderings **annotate**: a command the
@@ -59,6 +93,24 @@ carries every ignored and unsupported element, so a caller that wants to
 assert "this stream contained nothing the device would discard" checks
 the document and is unaffected by the flag. Keep the annotated render in
 CI and use the paper-only one to look at.
+
+### Bounded output
+
+A stream can ask for far more paper than it spends bytes on. `ESC d 255`
+costs three bytes and asks for 255 blank lines, so a hundred bytes of
+corrupt or fuzzed input can demand a six-figure pixel height and
+hundreds of megabytes of image. This tool's whole purpose is to run in
+CI, and a bad fixture should turn a golden red, not kill the runner.
+
+Renders are therefore bounded to `render.DefaultMaxLines` (2,000 lines,
+about 8.5 m of paper at 6 lpi, roughly ten times any real receipt).
+Truncation is visible, never silent: the render ends with a marker row
+naming the limit. Set `--max-lines` on the CLI or `render.Options`
+`MaxLines` to raise it, or a negative value for unbounded, which is
+appropriate only when the input is trusted.
+
+The bound applies to the picture, not the document. JSON always carries
+every parsed element.
 
 ## Limitations, read this first
 
@@ -133,6 +185,10 @@ useless. The rules:
   path. Layout math is integer only.
 - The test suite renders every fixture twice and byte-compares, and CI
   runs the byte-compared goldens on both Linux and macOS.
+- `FuzzParseIsDeterministic` asserts the same bytes always produce the
+  same document, and `FuzzParse` asserts the parser's central promise
+  that it never fails, running the full parse-and-render pipeline on
+  every profile. CI fuzzes both on each pull request.
 - JSON and text output are stable across Go versions. PNG bytes are
   guaranteed stable only within a pinned Go release (the stdlib PNG
   encoder may change between releases), which is why CI pins Go and
@@ -183,11 +239,15 @@ parse, `MarshalCanonical`, compare against the committed golden.
 
 ## Roadmap
 
-v0.2 candidates, roughly in order: real 1D barcode and QR rendering,
-`ESC *` bit images, device validation pass against a TM-U220B and a
-thermal printer, `ESC 3` line spacing in layout, a pixel-diff helper
-for PNG goldens. Page mode, CJK, and an HTML or PDF renderer are
-further out.
+Done since v0.1: the `escpostest` golden helper, bounded rendering, and
+fuzz coverage of the parser.
+
+v0.2 candidates, roughly in order: **device validation against a real
+TM-U220B and a thermal printer**, which is the only item here that
+changes what the tool can honestly claim; real 1D barcode and QR
+rendering; `ESC *` bit images; `ESC 3` line spacing in layout; a
+pixel-diff helper for PNG goldens. Page mode, CJK, and an HTML or PDF
+renderer are further out.
 
 ## License
 

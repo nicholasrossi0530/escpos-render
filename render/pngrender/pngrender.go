@@ -55,6 +55,9 @@ func RenderWith(doc *document.Document, prof profile.Profile, opts render.Option
 	if opts.PaperOnly {
 		res = res.PaperOnly()
 	}
+	if budget, bounded := opts.LineBudget(); bounded {
+		res = res.Truncate(budget)
+	}
 	width := prof.DotsPerLine + 2*margin
 	height := 2 * margin
 	for _, row := range res.Rows {

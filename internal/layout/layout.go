@@ -88,6 +88,70 @@ func (r *Result) PaperOnly() *Result {
 	return &Result{Rows: rows, LineMicro: r.LineMicro, Profile: r.Profile}
 }
 
+// LineCost is the row's vertical extent in 1x text lines, the unit
+// Truncate budgets in. It is a renderer-independent measure: the PNG
+// and text renderers scale it differently, but they agree on which
+// rows are tall.
+func (r Row) LineCost() int {
+	switch r.Kind {
+	case "text":
+		if r.HeightMult > 1 {
+			return r.HeightMult
+		}
+		return 1
+	case "feed":
+		if r.Lines > 0 {
+			return r.Lines
+		}
+		// ESC J moves Units motion units; 30 to a line, rounded up the
+		// same way the text renderer rounds them.
+		return (r.Units + 29) / 30
+	case "image":
+		if r.Image == nil {
+			return 1
+		}
+		// 18 PNG pixels to a 1x line, which is what pngrender uses.
+		return (r.Image.HeightDots*r.Image.ScaleY + 17) / 18
+	case "barcode":
+		return 4
+	case "qr":
+		return 4
+	default:
+		// cut, kick, marker: one line each.
+		return 1
+	}
+}
+
+// Truncate returns a copy of the result bounded to maxLines of
+// vertical extent, with a marker row naming the bound appended when
+// anything was dropped. It returns the receiver unchanged when the
+// result already fits.
+//
+// The cut is made between rows, never inside one, so a truncated
+// render is always a prefix of the full one plus the marker. That
+// keeps a truncated golden diffable against an untruncated one.
+func (r *Result) Truncate(maxLines int) *Result {
+	if maxLines <= 0 {
+		return r
+	}
+	used := 0
+	for i, row := range r.Rows {
+		cost := row.LineCost()
+		if used+cost <= maxLines {
+			used += cost
+			continue
+		}
+		dropped := len(r.Rows) - i
+		rows := make([]Row, 0, i+1)
+		rows = append(rows, r.Rows[:i]...)
+		rows = append(rows, Row{Kind: "marker", Marker: fmt.Sprintf(
+			"output truncated at %d lines, %d more row(s) not rendered",
+			maxLines, dropped)})
+		return &Result{Rows: rows, LineMicro: r.LineMicro, Profile: r.Profile}
+	}
+	return r
+}
+
 // Layout flattens doc into rows using prof geometry.
 func Layout(doc *document.Document, prof profile.Profile) *Result {
 	l := &layouter{

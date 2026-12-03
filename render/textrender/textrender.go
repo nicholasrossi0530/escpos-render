@@ -27,6 +27,9 @@ func RenderWith(doc *document.Document, prof profile.Profile, opts render.Option
 	if opts.PaperOnly {
 		res = res.PaperOnly()
 	}
+	if budget, bounded := opts.LineBudget(); bounded {
+		res = res.Truncate(budget)
+	}
 	var b strings.Builder
 	for _, row := range res.Rows {
 		switch row.Kind {
