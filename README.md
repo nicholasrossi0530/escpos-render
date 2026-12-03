@@ -239,10 +239,10 @@ parse, `MarshalCanonical`, compare against the committed golden.
 
 ## Roadmap
 
-Done since v0.1: the `escpostest` golden helper, bounded rendering, and
+New in v0.2.0: the `escpostest` golden helper, bounded rendering, and
 fuzz coverage of the parser.
 
-v0.2 candidates, roughly in order: **device validation against a real
+v0.3 candidates, roughly in order: **device validation against a real
 TM-U220B and a thermal printer**, which is the only item here that
 changes what the tool can honestly claim; real 1D barcode and QR
 rendering; `ESC *` bit images; `ESC 3` line spacing in layout; a
