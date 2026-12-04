@@ -1,0 +1,35 @@
+name: Wrong rendering
+description: A byte stream renders differently from what the printer does or the spec says.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Input bytes
+      description: Attach the .bin file, or paste a hex dump (xxd). Smaller is better; a minimal stream that shows the problem is ideal.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command line or code
+      placeholder: escpos-render --format png --profile tm-u220b ticket.bin
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: A photo of real printer output, or the Epson command reference page, is the strongest evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What escpos-render produced
+      description: Attach the PNG, or paste the text or JSON output.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag (such as v0.2.0) or commit, and Go version if using the library.
