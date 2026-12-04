@@ -18,6 +18,12 @@ real restaurants during real service. escpos-render closes that gap:
 feed it the same bytes you would send to the printer, snapshot the
 output, and CI fails when a change alters what would have printed.
 
+![A kitchen-ticket byte stream rendered two ways: annotated for tests, and paper-only for people](docs/demo.png)
+
+The annotated render keeps the two `GS !` commands visible because the
+TM-U220B profile discards them (that command is not in the model's
+command set). The paper-only render shows what actually prints.
+
 ```
 escpos-render --format json --profile 80mm -o receipt.json receipt.bin
 escpos-render --format text receipt.bin
@@ -39,6 +45,16 @@ Input is a file or stdin. Three formats:
   diffable.
 - `png`: the human-facing rendering, with styles, raster images, and
   color.
+
+## Install
+
+```
+go install github.com/nicholasrossi0530/escpos-render/cmd/escpos-render@latest   # CLI
+go get github.com/nicholasrossi0530/escpos-render@latest                           # library
+```
+
+Prebuilt CLI binaries for Linux, macOS, and Windows are on the
+[releases page](https://github.com/nicholasrossi0530/escpos-render/releases).
 
 ## Golden-testing your printing
 
@@ -124,7 +140,7 @@ every parsed element.
 - Barcodes and QR codes render as **placeholders**: an outlined box
   carrying the symbology and payload text. Goldens still catch content
   changes; nobody could scan the output. Real symbology rendering is
-  the top v0.2 item.
+  on the v0.3 list (see Roadmap).
 - The legacy `ESC *` bit-image modes, page mode, `GS ( L` graphics,
   CJK, and the Thai and Arabic code pages are not implemented. Streams
   using them stay in sync (argument lengths are consumed) and the
@@ -248,6 +264,12 @@ changes what the tool can honestly claim; real 1D barcode and QR
 rendering; `ESC *` bit images; `ESC 3` line spacing in layout; a
 pixel-diff helper for PNG goldens. Page mode, CJK, and an HTML or PDF
 renderer are further out.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Crashes and resource blowups on
+any input are security bugs; report them privately (see
+[SECURITY.md](SECURITY.md)).
 
 ## License
 
