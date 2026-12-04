@@ -1,0 +1,21 @@
+name: Printer model or command support
+description: Ask for a device profile or an ESC/POS command that is not implemented yet.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Printer model, or command
+      placeholder: TM-T88VI, or GS ( k (QR code)
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What produces it
+      description: The POS library or app that emits these bytes, and a sample stream if you have one.
+  - type: input
+    id: reference
+    attributes:
+      label: Reference
+      description: Link to the model's technical reference or the command's page in the Epson ESC/POS Command Reference.

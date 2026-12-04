@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Private security report (a crash, hang, or memory blowup on some input)
+    url: https://github.com/nicholasrossi0530/escpos-render/security/advisories/new
+    about: Reported privately to the maintainer.
